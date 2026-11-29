@@ -3,7 +3,7 @@
 
   var A = window.AIC;
   var P = window.AICP;
-  var APP_VERSION = 'v23';
+  var APP_VERSION = 'v24';
   var URL_LIMIT = 7500;      // ?q= 方式で安全に送れる、エンコード後の長さの目安（超えるとサーバー側でエラーになることがある）
   var HASH_LIMIT = 100000;   // #?q= 方式（サーバーに送られない部分に入れる）の上限
   var HIST_MAX = 10;
@@ -237,7 +237,7 @@
   }
 
   function toast(msg, isError) {
-    var t = $('toast');
+    var t = $(kokoroOn ? 'toastKokoro' : 'toast');
     t.textContent = msg;
     t.className = 'toast' + (isError ? ' error' : '');
     clearTimeout(toastTimer);
@@ -705,7 +705,7 @@
       if (!ai || !text) {
         g.className = 'guide empty-guide';
         g.appendChild(el('p', 'note', !ai ? '上でAIを選ぶと、ここに手順が表示されます。' : cfg.needText));
-        btn.disabled = true; btn.textContent = 'AIを選んでください'; btn.className = 'act go';
+        btn.disabled = true; btn.textContent = (!ai || !cfg.needBtn) ? 'AIを選んでください' : cfg.needBtn; btn.className = 'act go';
         return;
       }
       var svc = SERVICES[ai];
@@ -799,6 +799,50 @@
 
   function scrollToEl(e) { if (e && e.scrollIntoView) { e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
 
+  // ③ 寄り添い：気持ちを、最後まで聞いてもらう
+  var kokoroOn = false;
+  var kokoroLauncher = makeLauncher({
+    choices: 'kokoroAiChoices', guide: 'kokoroGuide', btn: 'btnKokoroGo',
+    what: 'あなたの気持ちを添えた依頼文', goSuffix: 'を開いて話を聞いてもらう ↗', manualLabel: '📋 依頼文をコピーする',
+    needText: 'まず、いまの気持ちを書いてください（ひと言だけでも大丈夫です）。', needBtn: 'いまの気持ちを書いてください',
+    title: function (svc) { return svc.manual ? '普段使っているAIに、話を聞いてもらう手順' : svc.name + 'に、話を聞いてもらう手順'; },
+    text: function () {
+      var t = $('kokoroText').value.trim();
+      return t ? A.buildCounsel({ text: t, profile: profileAttach() }) : '';
+    },
+    steps: function () {
+      return [
+        'AIが、あなたの話を聞き始めます。ゆっくり、書けるだけ書いてみてください。',
+        '会話の続きは、そのAIの画面の中で。落ち着くまで、何度でも話して大丈夫です。'
+      ];
+    }
+  });
+
+  function setKokoro(on) {
+    kokoroOn = on;
+    $('mainFlow').hidden = on;
+    $('kokoroPanel').hidden = !on;
+    $('kokoroEntry').hidden = on;
+    $('softLinkWrap').hidden = on;
+    if (on) {
+      kokoroLauncher.render();
+      scrollToEl($('kokoroPanel'));
+      if ($('kokoroText').focus) { $('kokoroText').focus(); }
+    }
+  }
+
+  function endKokoro(carry) {
+    var t = $('kokoroText').value.trim();
+    if (carry && t) {
+      var cur = $('content').value.trim();
+      $('content').value = cur ? cur + '\n' + t : t;
+      update();
+    }
+    setKokoro(false);
+    scrollToEl($('content'));
+    toast('通常の相談に進みます。ゆっくりで大丈夫です。');
+  }
+
   function renderProfStep2() {
     $('btnProfSkip').hidden = !!profile || profSkip;   // 基本診断を終えた／飛ばすと決めたあとは、リンクを隠す
     $('profStep1Body').hidden = profSkip;              // 飛ばすと決めたら、STEP 1の質問を畳む
@@ -888,6 +932,7 @@
     if (!confirm('入力中の内容と、この端末に保存された履歴・下書き・プロフィールをすべて消します。よろしいですか？')) { return; }
     lsRemove(LS_DRAFT); lsRemove(LS_HIST); lsRemove(LS_PROF); memHistory = [];
     profile = null; profSkip = false; profPath = null; resetProfileForm();
+    $('kokoroText').value = ''; kokoroLauncher.render();
     $('content').value = ''; $('customName').value = '';
     A.CTX_FIELDS.forEach(function (f) { $('ctx_' + f.id).value = ''; });
     selected = ['auto']; mode = 'quick'; opts = Object.assign({}, A.MODES.quick.defaults);
@@ -900,7 +945,7 @@
 
   /* ---------- 初期化 ---------- */
   function init() {
-    renderExamples(); renderCtx(); renderExperts(); renderModes(); renderOpts(); renderFollowups(); renderAiChoices(); renderProfileForm(); memLauncher.renderChoices(); deepLauncher.renderChoices();
+    renderExamples(); renderCtx(); renderExperts(); renderModes(); renderOpts(); renderFollowups(); renderAiChoices(); renderProfileForm(); memLauncher.renderChoices(); deepLauncher.renderChoices(); kokoroLauncher.renderChoices();
     refreshOpts();
     var p = lsGet(LS_PRIV);
     privacy = (p === 'save' || p === 'nosave') ? p : null;
@@ -913,6 +958,12 @@
     $('btnPrivSave').addEventListener('click', function () { setPrivacy('save'); });
     $('btnPrivNoSave').addEventListener('click', function () { setPrivacy('nosave'); });
     $('noSave').addEventListener('change', function () { setPrivacy($('noSave').checked ? 'nosave' : 'save'); });
+    $('btnKokoro').addEventListener('click', function () { setKokoro(true); });
+    $('linkKokoro').addEventListener('click', function () { setKokoro(true); });
+    $('btnKokoroEnd').addEventListener('click', function () { endKokoro(false); });
+    $('btnKokoroCarry').addEventListener('click', function () { endKokoro(true); });
+    $('btnKokoroGo').addEventListener('click', kokoroLauncher.go);
+    $('kokoroText').addEventListener('input', kokoroLauncher.render);
     $('btnProfileMake').addEventListener('click', makeProfile);
     $('btnProfSkip').addEventListener('click', function () {
       profSkip = true; profPath = 'deep'; renderProfStep2();

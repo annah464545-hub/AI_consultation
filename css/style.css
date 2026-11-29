@@ -149,7 +149,7 @@ button.go.svc-other { background: var(--muted); }
 
 /* ---- バージョン表示（古いCSSが残っていないか確認用） ---- */
 .ver { font-size: 0.7rem; }
-.ver-css::after { content: 'v23'; }
+.ver-css::after { content: 'v24'; }
 
 /* ---- プロフィール ---- */
 .profile { border: 2px solid var(--accent); background: var(--accent-bg); }
@@ -205,3 +205,19 @@ ol.how li { margin-bottom: 6px; }
 .link.skip { display: block; margin: 4px 0 8px; font-size: 0.85rem; }
 
 .skip-note { margin: 12px 0 0; padding: 10px 12px; border: 1px dashed var(--accent); border-radius: 10px; font-size: 0.88rem; }
+
+/* ---- 寄り添い（気持ちを聞いてもらう） ---- */
+:root { --kokoro-bg: #f1faf5; --kokoro-border: #8fcfb0; }
+@media (prefers-color-scheme: dark) { :root { --kokoro-bg: #1b2d27; --kokoro-border: #3f7d63; } }
+.soft-link { text-align: center; margin: 0 0 14px; }
+.link.soft { font-size: 0.88rem; color: var(--primary); text-decoration: underline; }
+.kokoro-entry, .kokoro-panel { margin: 0 0 20px; padding: 16px; border: 2px solid var(--kokoro-border); border-radius: 14px; background: var(--kokoro-bg); }
+.kokoro-entry h2, .kokoro-panel h2 { font-size: 1.05rem; margin: 0 0 8px; }
+.kokoro-entry p, .kokoro-panel p { font-size: 0.9rem; margin: 6px 0; }
+button.kokoro { background: #3f9d79; width: 100%; margin-top: 8px; }
+#btnKokoroGo { width: 100%; margin-top: 10px; }
+.kokoro-after { margin-top: 18px; padding-top: 12px; border-top: 1px dashed var(--border); }
+.kokoro-after .act { width: 100%; margin-top: 8px; }
+.kokoro-help { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: var(--card); font-size: 0.85rem; }
+.kokoro-help p { font-size: 0.85rem; }
+.kokoro-help ul { margin: 6px 0 6px 20px; padding: 0; }
