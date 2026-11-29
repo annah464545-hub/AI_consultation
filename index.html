@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="いつものAIを、頼れるアドバイザーに！あなたの悩みに合わせた相談文（プロンプト）を作ります。回答は、いつものAIが行います。利用料無料・登録不要。">
   <title>AI専門家相談室</title>
-  <link rel="stylesheet" href="css/style.css?v=27">
+  <link rel="stylesheet" href="css/style.css?v=28">
 </head>
 <body>
   <main class="container">
@@ -66,9 +66,18 @@
 
       <div class="kokoro-after">
         <p><b>少し気持ちが落ち着いてきたら</b></p>
-        <p>これからどうしていくかを、あなたのペースで、私（AI）といっしょに見つめていくこともできます。急がなくて大丈夫です。気持ちが向いたときに、進んでみてください。</p>
-        <button type="button" class="act primary" id="btnKokoroEnd">🧭 落ち着いてきたので、これからのことを相談する</button>
-        <button type="button" class="link" id="btnKokoroCarry">いま書いた気持ちを、そのまま引き継いで進む</button>
+        <p>急がなくて大丈夫です。気持ちが向いたときに、次のどちらかを選んでみてください。</p>
+        <div class="path-choices" role="group" aria-label="落ち着いてきたあとの進み方">
+          <button type="button" class="path-btn" id="btnKokoroNext">
+            <span class="path-title">🌱 もう少し、いっしょに考える</span>
+            <span class="path-sub">いまの気持ちを大切にしながら、私（AI）と、次の一歩を少しずつ見つけていきます</span>
+          </button>
+          <button type="button" class="path-btn" id="btnKokoroEnd">
+            <span class="path-title">🧭 具体的に相談する</span>
+            <span class="path-sub">気持ちが決まってきたら、専門家チームと、くわしく相談します</span>
+          </button>
+        </div>
+        <div class="guide" id="kokoroNextGuide" hidden aria-live="polite"></div>
       </div>
 
       <div class="kokoro-help">
@@ -266,7 +275,7 @@
     </div><!-- /mainFlow -->
 
     <div class="footer">
-      <p class="ver">バージョン確認：ページ v27 ／ プログラム <span id="verJs">（未読込）</span> ／ デザイン <span class="ver-css"></span>　※3つとも v27 なら最新です。違う場合は、画面を強制再読み込み（Ctrl + Shift + R、スマホはタブを閉じて開き直す）してください。</p>
+      <p class="ver">バージョン確認：ページ v28 ／ プログラム <span id="verJs">（未読込）</span> ／ デザイン <span class="ver-css"></span>　※3つとも v28 なら最新です。違う場合は、画面を強制再読み込み（Ctrl + Shift + R、スマホはタブを閉じて開き直す）してください。</p>
       <p>© 2026 AI専門家相談室 All rights reserved. 本サイトの内容（文章・デザイン・プログラム等）の無断転載・再配布を禁じます。</p>
       <p>🔒 入力内容・履歴は、この端末のこのブラウザ内にのみ保存されます（保存しない設定も選べます）。当サイトは内容を収集・送信しません。ボタンを押したときだけ、選んだAIサービスへ渡されます。共用の端末では、使い終わったら必ず履歴を消してください。</p>
       <p>⚠️ AIの回答は間違いを含むことがあります。医療・法律・お金などの重要な判断は、出典を確認し、必要に応じて専門機関にご相談ください。</p>
@@ -274,8 +283,8 @@
     </div>
   </main>
 
-  <script src="js/prompt.js?v=27"></script>
-  <script src="js/profile.js?v=27"></script>
-  <script src="js/app.js?v=27"></script>
+  <script src="js/prompt.js?v=28"></script>
+  <script src="js/profile.js?v=28"></script>
+  <script src="js/app.js?v=28"></script>
 </body>
 </html>

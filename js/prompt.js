@@ -118,6 +118,35 @@
     return out.join('\n');
   }
 
+  // 寄り添いの続き：気持ちを大切にしながら、次の一歩を少しずつ考える会話へ
+  function buildCounselNext(o) {
+    var out = [];
+    out.push('さきほどは、話を聞いてくれて、ありがとうございます。少し、気持ちが落ち着いてきました。');
+    out.push('ここからは、いまの気持ちを大切にしながら、これからのことを、少しずつ、いっしょに考えたいです。');
+    if (o.text && o.text.trim()) {
+      out.push('\n【さきほど話したこと】（同じ会話の続きなら、読み飛ばしてかまいません）\n' + o.text.trim());
+    }
+    out.push('\n【進め方のお願い】');
+    out.push('- 口調は、これまでと同じように、ゆっくりで、あたたかく。毎回、まず、私のいまの気持ちを、一言受け止めてから話す。');
+    out.push('- 急がない。「よければ」「もし、よかったら」と、私の気持ちを確かめながら進める。');
+    out.push('- 質問や提案は、1回に1つだけ。返事は、短め（3〜5文くらい）にする。');
+    out.push('- 最初は、「いま、いちばん気になっていることは何か」を、1つだけ、やさしく聞く。私が、自分の気持ちを開いて話せるようにする。');
+    out.push('- 次に、小さな一歩を、1つだけ。いますぐできて、負担の少ないものから。私が乗り気でないときは、勧めない。');
+    out.push('- 私が前向きになってきたら、少しずつ、アドバイスを具体的にしていく。ただし、決めつけたり、急かしたりしない。');
+    out.push('- 「頑張って」「前向きに」などの言葉や、説教は使わない。私が、また落ち込んだ様子になったら、聞くことに戻る。');
+    out.push('\n【通常の相談への、やさしい呼びかけ】');
+    out.push('- 話が少し進んで、私が、状況を整理したい様子になったら、「AI専門家相談室」の「通常の相談」で、専門家チームと、くわしく考えてみる方法もあると、やさしく伝える。');
+    out.push('- 呼びかけは、会話の中で、徐々に、数回に分けて行う。一度に強くすすめたり、決めつけたりしない。選ぶのは、私。');
+    out.push('\n【もしものとき】');
+    out.push('- ' + CRISIS_RULE);
+    if (o.profile && o.profile.trim()) {
+      out.push('\n【私について（自己申告）】\n' + o.profile.trim());
+      out.push('これを参考に、言い方や話すペースを、私に合わせる。診断や決めつけとしては扱わない。');
+    }
+    out.push('\nそれでは、まず、いまの気持ちを一言受け止めてから、最初の質問を1つだけ、してください。');
+    return out.join('\n');
+  }
+
   function pushAll(arr, items) { items.forEach(function (x) { arr.push(x); }); }
 
   function isPanel(s) {
@@ -279,6 +308,6 @@
   root.AIC = {
     MAX_EXPERTS: MAX_EXPERTS, EXPERTS: EXPERTS, MODES: MODES, OPTS: OPTS,
     CTX_FIELDS: CTX_FIELDS, EXAMPLES: EXAMPLES, FOLLOWUPS: FOLLOWUPS,
-    build: build, buildCounsel: buildCounsel, explain: explain, isPanel: isPanel, ctxCount: ctxCount
+    build: build, buildCounsel: buildCounsel, buildCounselNext: buildCounselNext, explain: explain, isPanel: isPanel, ctxCount: ctxCount
   };
 })(typeof window !== 'undefined' ? window : globalThis);

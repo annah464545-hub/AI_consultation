@@ -3,7 +3,7 @@
 
   var A = window.AIC;
   var P = window.AICP;
-  var APP_VERSION = 'v27';
+  var APP_VERSION = 'v28';
   var URL_LIMIT = 7500;      // ?q= 方式で安全に送れる、エンコード後の長さの目安（超えるとサーバー側でエラーになることがある）
   var HASH_LIMIT = 100000;   // #?q= 方式（サーバーに送られない部分に入れる）の上限
   var HIST_MAX = 10;
@@ -855,6 +855,7 @@
     $('kokoroPanel').hidden = !on;
     $('kokoroEntry').hidden = on;
     $('softLinkWrap').hidden = on;
+    $('kokoroNextGuide').hidden = true;
     if (on) {
       kokoroLauncher.render();
       scrollToEl($('kokoroPanel'));
@@ -862,16 +863,35 @@
     }
   }
 
-  function endKokoro(carry) {
-    var t = $('kokoroText').value.trim();
-    if (carry && t) {
-      var cur = $('content').value.trim();
-      $('content').value = cur ? cur + '\n' + t : t;
-      update();
-    }
+  // 「具体的に相談する」：通常の相談の画面へ
+  function endKokoro() {
     setKokoro(false);
     scrollToEl($('content'));
-    toast('ここからは、これからのことを相談します。ゆっくりで大丈夫です。');
+    toast('ここからは、これからのことを、具体的に相談します。ゆっくりで大丈夫です。');
+  }
+
+  // 「もう少し、いっしょに考える」：気持ちを大切にしながら、次の一歩を考える会話へ（同じAIとの会話の続きに貼り付ける）
+  function kokoroNext() {
+    var text = A.buildCounselNext({ text: $('kokoroText').value, profile: profileAttach() });
+    copyText(text).then(function (ok) {
+      var g = $('kokoroNextGuide');
+      g.hidden = false;
+      g.textContent = '';
+      if (!ok) {
+        g.appendChild(el('b', 'title', '⚠ うまくコピーできませんでした。もう一度、押してみてください。'));
+        return;
+      }
+      g.appendChild(el('b', 'title', '✅ コピーしました。次の順で、進めてみてください'));
+      var ol = el('ol');
+      [
+        'さきほど話していた、AIの画面（会話）に戻ります。',
+        '入力欄に貼り付けて、送ってください' + PASTE_HOW + '。',
+        'AIが、あなたの気持ちを受け止めながら、少しずつ、次の一歩を、いっしょに考えます。',
+        '気持ちが整ってきたら、AIが、「通常の相談」をやさしくすすめます。そのときは、このサイトにもどって、具体的に相談してみてください。'
+      ].forEach(function (t) { ol.appendChild(el('li', null, t)); });
+      g.appendChild(ol);
+      g.appendChild(el('p', 'note', '※会話が閉じてしまったときは、新しい会話に貼り付けても大丈夫です（さきほどの話も添えてあります）。'));
+    });
   }
 
   function leaveKokoro() {
@@ -997,9 +1017,9 @@
     $('noSave').addEventListener('change', function () { setPrivacy($('noSave').checked ? 'nosave' : 'save'); });
     $('btnKokoro').addEventListener('click', function () { setKokoro(true); });
     $('linkKokoro').addEventListener('click', function () { setKokoro(true); });
-    $('btnKokoroEnd').addEventListener('click', function () { endKokoro(false); });
+    $('btnKokoroEnd').addEventListener('click', endKokoro);
+    $('btnKokoroNext').addEventListener('click', kokoroNext);
     $('btnKokoroBack').addEventListener('click', leaveKokoro);
-    $('btnKokoroCarry').addEventListener('click', function () { endKokoro(true); });
     $('btnKokoroGo').addEventListener('click', kokoroLauncher.go);
     $('kokoroText').addEventListener('input', kokoroLauncher.render);
     $('btnProfileMake').addEventListener('click', makeProfile);
