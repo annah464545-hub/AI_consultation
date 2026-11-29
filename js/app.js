@@ -3,7 +3,7 @@
 
   var A = window.AIC;
   var P = window.AICP;
-  var APP_VERSION = 'v26';
+  var APP_VERSION = 'v27';
   var URL_LIMIT = 7500;      // ?q= 方式で安全に送れる、エンコード後の長さの目安（超えるとサーバー側でエラーになることがある）
   var HASH_LIMIT = 100000;   // #?q= 方式（サーバーに送られない部分に入れる）の上限
   var HIST_MAX = 10;
@@ -704,7 +704,7 @@
       var text = ai ? cfg.text(ai) : '';
       if (!ai || !text) {
         g.className = 'guide empty-guide';
-        g.appendChild(el('p', 'note', !ai ? '上でAIを選ぶと、ここに手順が表示されます。' : cfg.needText));
+        g.appendChild(el('p', 'note', !ai ? (cfg.emptyGuide || '上でAIを選ぶと、ここに手順が表示されます。') : cfg.needText));
         btn.disabled = true; btn.textContent = (!ai || !cfg.needBtn) ? 'AIを選んでください' : cfg.needBtn; btn.className = 'act go';
         return;
       }
@@ -715,7 +715,9 @@
       appendMobileToggle(g, svc);
       var ol = el('ol');
       var btnLabel = label(svc);
-      if (svc.manual) {
+      if (cfg.openSteps) {
+        cfg.openSteps(svc, plan, btnLabel).forEach(function (t) { ol.appendChild(el('li', null, t)); });
+      } else if (svc.manual) {
         ol.appendChild(el('li', null, '下の「' + btnLabel + '」ボタンを押します（AIのタブは開きません）。'));
         ol.appendChild(el('li', null, '普段お使いのAIをご自身で開き、入力欄に貼り付けて送信します' + PASTE_HOW + '。'));
       } else if (plan.app) {
@@ -729,7 +731,10 @@
       }
       cfg.steps(ai).forEach(function (t) { ol.appendChild(el('li', null, t)); });
       g.appendChild(ol);
-      if (plan.app) {
+      if (cfg.reason) {
+        var rs = cfg.reason(svc, plan);
+        if (rs) { g.appendChild(el('p', 'reason', rs)); }
+      } else if (plan.app) {
         g.appendChild(el('p', 'reason', APP_REASON));
       } else if (!svc.manual && !plan.auto) {
         g.appendChild(el('p', 'reason', svc.autoFill ? '※' + cfg.what + 'が長いため、' + svc.name + 'には自動入力できません。貼り付けが必要です。'
@@ -748,7 +753,8 @@
       var plan = planLaunch(svc, text);
       var copying = copyText(text);
       function done(ok) {
-        if (!ok) { toast('自動コピーに失敗しました。もう一度お試しください。', true); }
+        if (!ok) { toast(cfg.failMsg || '自動コピーに失敗しました。もう一度お試しください。', true); }
+        else if (cfg.doneMsg) { toast(cfg.doneMsg(svc, plan)); }
         else if (svc.manual) { toast('コピーしました！普段お使いのAIをご自身で開いて、入力欄に貼り付けてください。'); }
         else if (plan.app) { toast(svc.name + 'アプリを開きます。入力欄に貼り付けて送信してください。'); }
         else { toast(svc.name + 'を開きました。開いたタブで、手順に沿って進めてください。'); }
@@ -803,18 +809,43 @@
   var kokoroOn = false;
   var kokoroLauncher = makeLauncher({
     choices: 'kokoroAiChoices', guide: 'kokoroGuide', btn: 'btnKokoroGo',
-    what: 'あなたの気持ちを添えた依頼文', goSuffix: 'を開いて話を聞いてもらう ↗', manualLabel: '📋 依頼文をコピーする',
-    needText: 'まず、いまの気持ちを書いてください（ひと言だけでも大丈夫です）。', needBtn: 'いまの気持ちを書いてください',
-    title: function (svc) { return svc.manual ? '普段使っているAIに、話を聞いてもらう手順' : svc.name + 'に、話を聞いてもらう手順'; },
+    what: 'あなたの言葉', goSuffix: 'を開いて、話を聞いてもらう ↗', manualLabel: '📋 あなたの言葉をコピーする',
+    emptyGuide: '上でAIを選ぶと、ここに、そのあとの流れが表示されます。',
+    needText: 'ひと言だけでも大丈夫です。いまの気持ちを、書いてみてください。', needBtn: 'ひと言だけでも、書いてみてください',
+    failMsg: 'うまくコピーできませんでした。もう一度、押してみてください。',
+    title: function (svc) { return svc.manual ? 'いつものAIで、話を聞いてもらうまでの流れ' : svc.name + 'で、話を聞いてもらうまでの流れ'; },
     text: function () {
       var t = $('kokoroText').value.trim();
       return t ? A.buildCounsel({ text: t, profile: profileAttach() }) : '';
     },
+    openSteps: function (svc, plan, btnLabel) {
+      if (svc.manual) {
+        return ['下の「' + btnLabel + '」を押してください。あなたの言葉が、コピーされます。',
+                'いつも使っているAIを、ご自身で開いて、入力欄に貼り付けて、送ってください' + PASTE_HOW + '。'];
+      }
+      if (plan.app) {
+        return ['下の「' + btnLabel + '」を押してください。あなたの言葉が自動でコピーされて、' + svc.name + 'のアプリが開きます。',
+                '入力欄を長押しして「貼り付け」を選び、送ってください。'];
+      }
+      return ['下の「' + btnLabel + '」を押してください。あなたの言葉が自動でコピーされて、' + svc.name + 'が開きます。',
+              plan.auto ? svc.name + 'の入力欄に、あなたの言葉が自動で入ります。入らないときだけ、貼り付けて、送ってください' + PASTE_HOW + '。'
+                        : '入力欄に貼り付けて、送ってください' + PASTE_HOW + '。'];
+    },
     steps: function () {
       return [
-        'AIが、あなたの話を聞き始めます。ゆっくり、書けるだけ書いてみてください。',
-        '会話の続きは、そのAIの画面の中で。落ち着くまで、何度でも話して大丈夫です。'
+        'ゆっくり、話したいだけ、話してみてください。私（AI）が、最後まで聞きます。',
+        '会話の続きは、そのAIの画面の中でできます。落ち着くまで、何度でも話して大丈夫です。'
       ];
+    },
+    reason: function (svc, plan) {
+      if (plan.app) { return '※スマホのアプリには、自動で入れる方法がないため、貼り付けをお願いします。'; }
+      if (!svc.manual && !plan.auto) { return '※ここからは、自動で入れられないので、貼り付けをお願いします。'; }
+      return '';
+    },
+    doneMsg: function (svc, plan) {
+      if (svc.manual) { return 'コピーしました。いつも使っているAIを開いて、貼り付けてください。ゆっくりで大丈夫です。'; }
+      if (plan.app) { return svc.name + 'のアプリを開きます。入力欄に貼り付けて、送ってください。ゆっくりで大丈夫です。'; }
+      return svc.name + 'を開きました。ゆっくりで大丈夫です。';
     }
   });
 
@@ -840,7 +871,13 @@
     }
     setKokoro(false);
     scrollToEl($('content'));
-    toast('通常の相談に進みます。ゆっくりで大丈夫です。');
+    toast('ここからは、これからのことを相談します。ゆっくりで大丈夫です。');
+  }
+
+  function leaveKokoro() {
+    setKokoro(false);
+    scrollToEl($('kokoroEntry'));
+    toast('もとの画面に戻りました。つらくなったら、いつでも、また来てくださいね。');
   }
 
   function renderProfStep2() {
@@ -961,6 +998,7 @@
     $('btnKokoro').addEventListener('click', function () { setKokoro(true); });
     $('linkKokoro').addEventListener('click', function () { setKokoro(true); });
     $('btnKokoroEnd').addEventListener('click', function () { endKokoro(false); });
+    $('btnKokoroBack').addEventListener('click', leaveKokoro);
     $('btnKokoroCarry').addEventListener('click', function () { endKokoro(true); });
     $('btnKokoroGo').addEventListener('click', kokoroLauncher.go);
     $('kokoroText').addEventListener('input', kokoroLauncher.render);

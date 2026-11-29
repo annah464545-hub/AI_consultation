@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="いつものAIを、頼れるアドバイザーに！あなたの悩みに合わせた相談文（プロンプト）を作ります。回答は、いつものAIが行います。利用料無料・登録不要。">
   <title>AI専門家相談室</title>
-  <link rel="stylesheet" href="css/style.css?v=26">
+  <link rel="stylesheet" href="css/style.css?v=27">
 </head>
 <body>
   <main class="container">
@@ -51,23 +51,24 @@
     </section>
 
     <section class="kokoro-panel" id="kokoroPanel" hidden aria-labelledby="kokoroTitle">
+      <button type="button" class="link back" id="btnKokoroBack">← もとの画面に戻る</button>
       <h2 id="kokoroTitle">🌿 ここでは、気持ちを話すだけで大丈夫です</h2>
-      <p>いま感じていることを、まとまっていなくても、そのまま書いてみてください。AIは、まず最後まで聞いて、あなたの気持ちに寄り添います。アドバイスや、これからのことは、あなたが落ち着いてからで大丈夫です。</p>
+      <p>いま感じていることを、まとまっていなくても、そのまま書いてみてください。私（AI）は、まず最後まで聞いて、あなたの気持ちに寄り添います。アドバイスや、これからのことは、あなたが落ち着いてからで大丈夫です。</p>
       <label for="kokoroText">いまの気持ち <small>（ひと言だけでも大丈夫です）</small></label>
-      <textarea id="kokoroText" placeholder="例：もう何もかも嫌になってしまった。何から話していいか分からないけど…"></textarea>
-      <p class="note">※ここに書いた内容は、この端末にも保存されません。</p>
+      <textarea id="kokoroText" placeholder="例：うまく言えないけど、なんだかとてもしんどい…"></textarea>
+      <p class="note">※ここに書いた内容は、この端末には保存されません。AIに送られるのは、下のボタンを押したときだけです。</p>
 
-      <div class="label sm" id="kokoroAiLabel">どのAIに聞いてもらいますか？</div>
+      <div class="label sm" id="kokoroAiLabel">いつも使っているAIを、選んでください。</div>
       <div class="ai-choices" id="kokoroAiChoices" role="group" aria-labelledby="kokoroAiLabel"></div>
       <div class="guide" id="kokoroGuide" aria-live="polite"></div>
       <button type="button" class="act go" id="btnKokoroGo" disabled>AIを選んでください</button>
       <div class="toast" id="toastKokoro" role="status" aria-live="polite"></div>
 
       <div class="kokoro-after">
-        <p><b>少し落ち着いてきたら</b></p>
-        <p>これからどうしていくかを、あなたのペースで、いっしょに見つめていくこともできます。急がなくて大丈夫です。気持ちが向いたときに、通常の相談に進んでください。</p>
-        <button type="button" class="act primary" id="btnKokoroEnd">🧭 落ち着いてきたので、通常の相談に進む</button>
-        <button type="button" class="link" id="btnKokoroCarry">書いた気持ちを、相談内容に引き継いで進む</button>
+        <p><b>少し気持ちが落ち着いてきたら</b></p>
+        <p>これからどうしていくかを、あなたのペースで、私（AI）といっしょに見つめていくこともできます。急がなくて大丈夫です。気持ちが向いたときに、進んでみてください。</p>
+        <button type="button" class="act primary" id="btnKokoroEnd">🧭 落ち着いてきたので、これからのことを相談する</button>
+        <button type="button" class="link" id="btnKokoroCarry">いま書いた気持ちを、そのまま引き継いで進む</button>
       </div>
 
       <div class="kokoro-help">
@@ -265,7 +266,7 @@
     </div><!-- /mainFlow -->
 
     <div class="footer">
-      <p class="ver">バージョン確認：ページ v26 ／ プログラム <span id="verJs">（未読込）</span> ／ デザイン <span class="ver-css"></span>　※3つとも v26 なら最新です。違う場合は、画面を強制再読み込み（Ctrl + Shift + R、スマホはタブを閉じて開き直す）してください。</p>
+      <p class="ver">バージョン確認：ページ v27 ／ プログラム <span id="verJs">（未読込）</span> ／ デザイン <span class="ver-css"></span>　※3つとも v27 なら最新です。違う場合は、画面を強制再読み込み（Ctrl + Shift + R、スマホはタブを閉じて開き直す）してください。</p>
       <p>© 2026 AI専門家相談室 All rights reserved. 本サイトの内容（文章・デザイン・プログラム等）の無断転載・再配布を禁じます。</p>
       <p>🔒 入力内容・履歴は、この端末のこのブラウザ内にのみ保存されます（保存しない設定も選べます）。当サイトは内容を収集・送信しません。ボタンを押したときだけ、選んだAIサービスへ渡されます。共用の端末では、使い終わったら必ず履歴を消してください。</p>
       <p>⚠️ AIの回答は間違いを含むことがあります。医療・法律・お金などの重要な判断は、出典を確認し、必要に応じて専門機関にご相談ください。</p>
@@ -273,8 +274,8 @@
     </div>
   </main>
 
-  <script src="js/prompt.js?v=26"></script>
-  <script src="js/profile.js?v=26"></script>
-  <script src="js/app.js?v=26"></script>
+  <script src="js/prompt.js?v=27"></script>
+  <script src="js/profile.js?v=27"></script>
+  <script src="js/app.js?v=27"></script>
 </body>
 </html>
