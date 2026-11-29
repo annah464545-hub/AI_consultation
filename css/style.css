@@ -149,7 +149,7 @@ button.go.svc-other { background: var(--muted); }
 
 /* ---- バージョン表示（古いCSSが残っていないか確認用） ---- */
 .ver { font-size: 0.7rem; }
-.ver-css::after { content: 'v29'; }
+.ver-css::after { content: 'v30'; }
 
 /* ---- プロフィール ---- */
 .profile { border: 2px solid var(--accent); background: var(--accent-bg); }
@@ -226,3 +226,8 @@ button.kokoro { background: #3f9d79; width: 100%; margin-top: 8px; }
 
 .kokoro-after .path-choices { margin-top: 8px; }
 .kokoro-after .guide { margin-top: 10px; }
+
+.note-strong { font-size: 0.85rem; padding: 8px 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--kokoro-border); }
+.guide .sub-h { display: block; margin: 8px 0 2px; font-size: 0.88rem; }
+.guide ul.where { margin: 2px 0 6px 20px; padding: 0; font-size: 0.85rem; }
+.guide ul.where li { margin-bottom: 4px; }
