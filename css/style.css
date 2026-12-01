@@ -149,7 +149,7 @@ button.go.svc-other { background: var(--muted); }
 
 /* ---- バージョン表示（古いCSSが残っていないか確認用） ---- */
 .ver { font-size: 0.7rem; }
-.ver-css::after { content: 'v30'; }
+.ver-css::after { content: 'v31'; }
 
 /* ---- プロフィール ---- */
 .profile { border: 2px solid var(--accent); background: var(--accent-bg); }
@@ -231,3 +231,14 @@ button.kokoro { background: #3f9d79; width: 100%; margin-top: 8px; }
 .guide .sub-h { display: block; margin: 8px 0 2px; font-size: 0.88rem; }
 .guide ul.where { margin: 2px 0 6px 20px; padding: 0; font-size: 0.85rem; }
 .guide ul.where li { margin-bottom: 4px; }
+
+/* 話し相手（親友）モード */
+.expert-btn[data-id="friend"] { border-style: dashed; }
+.mode-note.friend { background: #fff7e6; border-color: #f0b44c; }
+.modes.locked, .opts.locked #optList { opacity: 0.45; pointer-events: none; }
+.mode-btn:disabled { cursor: not-allowed; }
+#stance:disabled { opacity: 0.5; cursor: not-allowed; }
+.lock-note { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; font-size: 0.85rem; background: #fff7e6; border: 1px solid #f0b44c; color: #5a3d00; }
+@media (prefers-color-scheme: dark) {
+  .mode-note.friend, .lock-note { background: #3a2f14; border-color: #b8862f; color: #f3dfb0; }
+}

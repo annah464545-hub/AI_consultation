@@ -3,7 +3,7 @@
 
   var A = window.AIC;
   var P = window.AICP;
-  var APP_VERSION = 'v30';
+  var APP_VERSION = 'v31';
   var URL_LIMIT = 7500;      // ?q= 方式で安全に送れる、エンコード後の長さの目安（超えるとサーバー側でエラーになることがある）
   var HASH_LIMIT = 100000;   // #?q= 方式（サーバーに送られない部分に入れる）の上限
   var HIST_MAX = 10;
@@ -36,7 +36,7 @@
     var wrap = $('exampleChips');
     wrap.textContent = '';
     wrap.appendChild(el('span', 'note', '入力例：'));
-    A.EXAMPLES.forEach(function (ex) {
+    (isFriendMode() ? A.FRIEND_EXAMPLES : A.EXAMPLES).forEach(function (ex) {
       var b = el('button', 'chip', ex);
       b.type = 'button';
       b.addEventListener('click', function () { $('content').value = ex; update(); $('content').focus(); });
@@ -84,6 +84,7 @@
       b.appendChild(el('span', 'mode-title', m.icon + ' ' + m.name));
       b.appendChild(el('span', 'mode-sub', m.sub));
       b.addEventListener('click', function () {
+        if (isFriendMode()) { return; }
         mode = id;
         opts = Object.assign({}, m.defaults);   // 進め方に合わせて、工夫の初期設定を切り替える
         refreshOpts();
@@ -102,7 +103,7 @@
       var cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.id = 'opt_' + op.id;
-      cb.addEventListener('change', function () { opts[op.id] = cb.checked; update(); });
+      cb.addEventListener('change', function () { if (isFriendMode()) { return; } opts[op.id] = cb.checked; update(); });
       lab.appendChild(cb);
       lab.appendChild(el('span', null, op.icon + ' ' + op.name));
       box.appendChild(lab);
@@ -114,7 +115,9 @@
   function renderFollowups() {
     var wrap = $('followChips');
     wrap.textContent = '';
-    A.FOLLOWUPS.forEach(function (f) {
+    var fu = isFriendMode() ? A.FRIEND_FOLLOWUPS : A.FOLLOWUPS;
+    $('followTitle').textContent = isFriendMode() ? '5. 話の途中で使える、ひと言の例' : '5. AIの返事が来たあと：続きを聞くための質問例';
+    fu.forEach(function (f) {
       var b = el('button', 'chip', f.label);
       b.type = 'button';
       b.addEventListener('click', function () {
@@ -132,10 +135,14 @@
 
   /* ---------- 専門家の選択 ---------- */
   function toggleExpert(id) {
+    var ex = findExpert(id);
     if (id === 'auto') {
       selected = ['auto'];
+    } else if (ex && ex.soloOnly) {
+      // 単独専用の専門家（話し相手）：選ぶと他は外れる。もう一度押すと、おまかせに戻る
+      selected = (selected.length === 1 && selected[0] === id) ? ['auto'] : [id];
     } else {
-      selected = selected.filter(function (x) { return x !== 'auto'; });
+      selected = selected.filter(function (x) { return x !== 'auto' && !(findExpert(x) && findExpert(x).soloOnly); });
       var i = selected.indexOf(id);
       if (i >= 0) { selected.splice(i, 1); }
       else {
@@ -148,6 +155,7 @@
     if (id === 'custom' && selected.indexOf('custom') >= 0) { $('customName').focus(); }
   }
 
+  function isFriendMode() { return selected.length === 1 && selected[0] === 'friend'; }
   function isAuto() { return selected.indexOf('auto') >= 0; }
   function customLabel() { return $('customName').value.trim().replace(/\s+/g, ' ').slice(0, 30); }
 
@@ -197,7 +205,11 @@
 
     var note = $('modeNote');
     var s = currentState();
-    if (isAuto()) {
+    applyFriendUI(isFriendMode());
+    if (isFriendMode()) {
+      note.className = 'mode-note friend';
+      note.textContent = '☕ 話し相手モード：何でも話せる親友として、あなたの話を聞きます。このモードは単独でのみ使えます（他の専門家とは組み合わせられません）。';
+    } else if (isAuto()) {
       note.className = 'mode-note panel';
       note.textContent = '🪄 おまかせ編成：相談内容に合わせて、AIが最適な専門家を2〜4人選び、チームで議論します。';
     } else if (A.isPanel(s)) {
@@ -212,6 +224,29 @@
     var n = A.ctxCount(s.ctx);
     $('ctxState').textContent = n ? '（' + n + '項目入力済み）' : '（任意・書くほど答えが具体的になります）';
     $('safety').hidden = !/死にたい|死にたく|死のう|死んでしまいたい|死ぬしか|自殺|消えたい|いなくなりたい|自傷|リスカ|オーバードーズ|生きて(い)?たくない|生きていけない|生きる意味がない|終わりにしたい/.test($('content').value);
+  }
+
+  // 話し相手（親友）モードのときの画面切り替え：進め方・スタンス・聞き方の工夫は選べなくする
+  var lastFriendUI = null;
+  function applyFriendUI(on) {
+    if (lastFriendUI === on) { return; }
+    lastFriendUI = on;
+    $('modeList').classList.toggle('locked', on);
+    Array.prototype.forEach.call($('modeList').children, function (b) { b.disabled = on; });
+    $('modeLockNote').hidden = !on;
+    $('stance').disabled = on;
+    Array.prototype.forEach.call(document.querySelectorAll('#optList input'), function (cb) { cb.disabled = on; });
+    $('optsBox').classList.toggle('locked', on);
+    $('optsLockNote').hidden = !on;
+    $('exampleChips').dataset.friend = on ? '1' : '';
+    $('content').placeholder = on
+      ? '例：今日あったこと、愚痴、後悔、なんでもない雑談…（まとまっていなくても、書き出しだけでもOK。空欄でもOK）'
+      : '例：最近仕事が忙しくて余裕がなく、人間関係でも少し疲れています...';
+    $('contentLabel').firstChild.nodeValue = on ? '1. 何から話しますか？ ' : '1. どんな相談ですか？ ';
+    $('contentLabel').querySelector('small').textContent = on ? '（書き出しだけでも、空欄でもOK）' : '（ひと言でも、箇条書きでもOK）';
+    $('aiLabel').firstChild.nodeValue = on ? '4. どのAIと話しますか？ ' : '4. どのAIに相談しますか？ ';
+    renderExamples();
+    renderFollowups();
   }
 
   function renderExplain(s) {
@@ -259,6 +294,7 @@
   function applyState(s) {
     if (!s) { return; }
     var ids = Array.isArray(s.selected) ? s.selected.filter(function (id) { return !!findExpert(id); }).slice(0, A.MAX_EXPERTS) : [];
+    if (ids.indexOf('friend') >= 0 && ids.length > 1) { ids = ['friend']; }   // 話し相手は単独専用
     if (ids.length) { selected = ids; }
     if (typeof s.custom === 'string') { $('customName').value = s.custom.slice(0, 30); }
     if (A.MODES[s.mode]) { mode = s.mode; }
@@ -309,7 +345,7 @@
         if (id === 'custom') { return (x.custom || '').trim() || '自由指定'; }
         var e = findExpert(id); return e ? e.name : '';
       }).filter(Boolean).join('・');
-      var m = A.MODES[x.mode] ? A.MODES[x.mode].name : '';
+      var m = (A.MODES[x.mode] && !(x.selected || []).some(function (id) { return id === 'friend'; })) ? A.MODES[x.mode].name : '';
       b.appendChild(el('span', 'history-head', new Date(x.t).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '　' + names + (m ? '／' + m : '')));
       b.appendChild(el('span', 'history-body', String(x.content || '').replace(/\s+/g, ' ')));
       b.addEventListener('click', function () {
@@ -487,7 +523,7 @@
   }
 
   function validate() {
-    if (!$('content').value.trim()) { toast('相談内容を入力してください。', true); $('content').focus(); return null; }
+    if (!isFriendMode() && !$('content').value.trim()) { toast('相談内容を入力してください。', true); $('content').focus(); return null; }
     if (!isAuto() && getExperts().length === 0) { toast('「自由に指定」の専門家名を入力してください。', true); $('customName').focus(); return null; }
     var p = $('preview').value.trim();
     if (!p) { update(); p = $('preview').value.trim(); }
@@ -1004,6 +1040,7 @@
     $('content').value = ''; $('customName').value = '';
     A.CTX_FIELDS.forEach(function (f) { $('ctx_' + f.id).value = ''; });
     selected = ['auto']; mode = 'quick'; opts = Object.assign({}, A.MODES.quick.defaults);
+    lastFriendUI = null;
     refreshOpts(); update();
     lsRemove(LS_DRAFT);
     renderProfile();
