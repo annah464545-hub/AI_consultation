@@ -151,7 +151,7 @@ button.go.svc-other { background: var(--muted); }
 
 /* ---- バージョン表示（古いCSSが残っていないか確認用） ---- */
 .ver { font-size: 0.7rem; }
-.ver-css::after { content: 'v32'; }
+.ver-css::after { content: 'v33'; }
 
 /* ---- プロフィール ---- */
 .profile { border: 2px solid var(--accent); background: var(--accent-bg); }
@@ -244,3 +244,8 @@ button.kokoro { background: #3f9d79; width: 100%; margin-top: 8px; }
 @media (prefers-color-scheme: dark) {
   .mode-note.friend, .lock-note { background: #3a2f14; border-color: #b8862f; color: #f3dfb0; }
 }
+
+/* プロフィールの持ち運び */
+.prof-transfer { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+.prof-transfer .act { margin: 4px 6px 4px 0; }
+.prof-transfer .act:disabled { opacity: 0.5; cursor: not-allowed; }

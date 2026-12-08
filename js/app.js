@@ -3,7 +3,7 @@
 
   var A = window.AIC;
   var P = window.AICP;
-  var APP_VERSION = 'v32';
+  var APP_VERSION = 'v33';
   var URL_LIMIT = 7500;      // ?q= 方式で安全に送れる、エンコード後の長さの目安（超えるとサーバー側でエラーになることがある）
   var HASH_LIMIT = 100000;   // #?q= 方式（サーバーに送られない部分に入れる）の上限
   var HIST_MAX = 10;
@@ -223,7 +223,10 @@
     }
     var n = A.ctxCount(s.ctx);
     $('ctxState').textContent = n ? '（' + n + '項目入力済み）' : '（任意・書くほど答えが具体的になります）';
-    $('safety').hidden = !/死にたい|死にたく|死のう|死んでしまいたい|死ぬしか|自殺|消えたい|いなくなりたい|自傷|リスカ|オーバードーズ|生きて(い)?たくない|生きていけない|生きる意味がない|終わりにしたい/.test($('content').value);
+    // つらさの案内は、相談内容だけでなく「もっと詳しく」の欄に書かれた場合も出す
+    var safetyText = $('content').value;
+    A.CTX_FIELDS.forEach(function (f) { safetyText += '\n' + $('ctx_' + f.id).value; });
+    $('safety').hidden = !/死にたい|死にたく|死のう|死んでしまいたい|死ぬしか|自殺|消えたい|いなくなりたい|自傷|リスカ|オーバードーズ|生きて(い)?たくない|生きていけない|生きる意味がない|終わりにしたい/.test(safetyText);
   }
 
   // 話し相手（親友）モードのときの画面切り替え：進め方・スタンス・聞き方の工夫は選べなくする
@@ -686,7 +689,55 @@
       st.textContent = '未作成（任意・約3分）';
       st.className = 'state';
     }
+    $('btnProfExport').disabled = !has;
     renderProfStep2();
+  }
+
+  /* ---------- プロフィールの持ち運び（書き出し・読み込み） ---------- */
+  function exportProfile() {
+    if (!profile || !profile.lines.trim()) { toast('先にプロフィールを作ってください。', true); return; }
+    var data = { app: 'ai-consultation', kind: 'profile', version: 1, exportedAt: new Date().toISOString(), profile: profile };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ai-consultation-profile.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    toast('プロフィールをファイルに書き出しました。別の端末では「書き出したファイルを読み込む」から読み込めます。');
+  }
+
+  function importProfileFile(file) {
+    if (!file) { return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var data;
+      try { data = JSON.parse(String(reader.result)); }
+      catch (e) { toast('ファイルを読み取れませんでした。このサイトで書き出したファイルを選んでください。', true); return; }
+      var p = (data && data.profile) ? data.profile : data;
+      if (!p || typeof p.lines !== 'string' || !p.lines.trim()) {
+        toast('プロフィールの内容が見つかりませんでした。このサイトで書き出したファイルを選んでください。', true); return;
+      }
+      if (profile && !confirm('いまのプロフィールを、読み込んだ内容に置き換えます。よろしいですか？')) { return; }
+      profile = {
+        ans: (p.ans && p.ans.scale) ? p.ans : P.emptyAns(),
+        lines: p.lines,
+        attach: p.attach !== false,
+        t: Date.now(),
+        source: p.source === 'ai' ? 'ai' : 'site'
+      };
+      formAns = JSON.parse(JSON.stringify(profile.ans));
+      saveProfile();
+      syncProfileInputs();
+      paintProfileForm();
+      renderProfile();
+      update();
+      $('profileBox').open = true;
+      toast(canSave() ? 'プロフィールを読み込みました。' : 'プロフィールを読み込みました。（保存しない設定のため、この端末には保存されません）');
+    };
+    reader.onerror = function () { toast('ファイルを読み取れませんでした。', true); };
+    reader.readAsText(file);
   }
 
   function deleteProfile() {
@@ -1061,7 +1112,7 @@
     privacy = (p === 'save' || p === 'nosave') ? p : null;
     if (canSave()) { applyState(lsGet(LS_DRAFT)); loadProfile(); syncProfileInputs(); paintProfileForm(); }
     renderProfile();
-    $('profileBox').open = !profile;
+    $('profileBox').open = false;   // 最初の画面は軽く：プロフィールは閉じた状態で始める（相談をすぐ書けるように）
     renderPrivacy();
     update();
     renderHistory();
@@ -1096,6 +1147,12 @@
     $('btnProfAiGo').addEventListener('click', deepLauncher.go);
     $('btnProfPaste').addEventListener('click', usePasted);
     $('btnProfDelete').addEventListener('click', deleteProfile);
+    $('btnProfExport').addEventListener('click', exportProfile);
+    $('btnProfImport').addEventListener('click', function () { $('profImportFile').click(); });
+    $('profImportFile').addEventListener('change', function () {
+      importProfileFile(this.files && this.files[0]);
+      this.value = '';
+    });
     $('profAttach').addEventListener('change', function () {
       if (profile) { profile.attach = $('profAttach').checked; saveProfile(); update(); }
     });
