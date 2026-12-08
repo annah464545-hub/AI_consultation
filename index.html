@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="いつものAIを、頼れるアドバイザーに！あなたの悩みに合わせた相談文（プロンプト）を作ります。回答は、いつものAIが行います。利用料無料・登録不要。">
   <title>AI専門家相談室</title>
-  <link rel="stylesheet" href="css/style.css?v=31">
+  <link rel="stylesheet" href="css/style.css?v=32">
 </head>
 <body>
   <main class="container">
@@ -40,7 +40,7 @@
         <button type="button" class="act wipe" id="btnWipe">🗑 いま入力内容と履歴をすべて消す</button>
       </div>
 
-      <p class="priv-warn">⚠️ <b>ネットカフェ・職場や家族と共用のパソコンなどでは、「保存しない」をオンにするか、使い終わったら必ず「すべて消す」を押してください。</b>消さないと、次に使う人に相談内容が見えてしまいます。また、ChatGPT・Claude・Geminiの側にも会話が残るため、そちらもログアウトや会話の削除をお忘れなく。</p>
+      <p class="priv-warn">⚠️ <b>ネットカフェ・職場や家族と共用のパソコンなどでは、「保存しない」をオンにするか、使い終わったら必ず「すべて消す」を押してください。</b>消さないと、次に使う人に相談内容が見えてしまいます。また、ChatGPT・Claude・Gemini・Museの側にも会話が残るため、そちらもログアウトや会話の削除をお忘れなく。</p>
     </section>
 
     <!-- 寄り添い（気持ちを聞いてもらう） -->
@@ -175,7 +175,7 @@
         <li><b>AIに「考え方」まで指示できる</b>：複数の専門家による議論、ネット検索、反対意見、確からしさの表示など、普通は思いつかない聞き方を自動で組み立てます。</li>
         <li><b>返事が来たあとのヒントつき</b>：会話の続きはAIの画面の中で行います。そのとき使える「もっと具体的に」「反対の立場から」などの質問例を、ワンタップでコピーできます。</li>
       </ol>
-      <p class="note">このサイトはAIを呼び出しません。作った指示文（プロンプト）を、あなたが普段使っているChatGPT・Claude・Geminiに渡すだけなので、費用はかかりません。</p>
+      <p class="note">このサイトはAIを呼び出しません。作った指示文（プロンプト）を、あなたが普段使っているChatGPT・Claude・Gemini・Museに渡すだけなので、費用はかかりません。</p>
     </details>
 
     <!-- 1. 相談内容 -->
@@ -250,7 +250,7 @@
       🧹 共用のパソコン（ネットカフェ・家族共用など）で使ったときは、<b>終わったら必ず消してください。</b>
       <button type="button" class="link inline" id="btnWipe2">入力内容と履歴をすべて消す</button>
     </div>
-    <p class="note">自動入力に対応しているのは、ChatGPTとClaudeです。相談文が長い場合や、サービス側の仕様変更で入らない場合は、実行時に毎回コピーしてあるので、入力欄に貼り付けてください。GeminiやCopilotなど、その他のAIは、サービス側の仕様でURLからの自動入力ができないため、コピーして貼り付けてください。</p>
+    <p class="note">自動入力に対応しているのは、ChatGPTとClaudeです。相談文が長い場合や、サービス側の仕様変更で入らない場合は、実行時に毎回コピーしてあるので、入力欄に貼り付けてください。Gemini・MuseやCopilotなど、その他のAIは、サービス側の仕様でURLからの自動入力ができないため、コピーして貼り付けてください。</p>
     <p class="note">どのAIも、無料プランでウェブ検索に対応しています（プランや時期により変わることがあります）。無料プランには回数制限があるため、1回の送信で議論までできるように作っています。</p>
 
     <details id="previewBox">
@@ -278,7 +278,7 @@
     </div><!-- /mainFlow -->
 
     <div class="footer">
-      <p class="ver">バージョン確認：ページ v31 ／ プログラム <span id="verJs">（未読込）</span> ／ デザイン <span class="ver-css"></span>　※3つとも v31 なら最新です。違う場合は、画面を強制再読み込み（Ctrl + Shift + R、スマホはタブを閉じて開き直す）してください。</p>
+      <p class="ver">バージョン確認：ページ v32 ／ プログラム <span id="verJs">（未読込）</span> ／ デザイン <span class="ver-css"></span>　※3つとも v32 なら最新です。違う場合は、画面を強制再読み込み（Ctrl + Shift + R、スマホはタブを閉じて開き直す）してください。</p>
       <p>© 2026 AI専門家相談室 All rights reserved. 本サイトの内容（文章・デザイン・プログラム等）の無断転載・再配布を禁じます。</p>
       <p>🔒 入力内容・履歴は、この端末のこのブラウザ内にのみ保存されます（保存しない設定も選べます）。当サイトは内容を収集・送信しません。ボタンを押したときだけ、選んだAIサービスへ渡されます。共用の端末では、使い終わったら必ず履歴を消してください。</p>
       <p>⚠️ AIの回答は間違いを含むことがあります。医療・法律・お金などの重要な判断は、出典を確認し、必要に応じて専門機関にご相談ください。</p>
@@ -286,8 +286,8 @@
     </div>
   </main>
 
-  <script src="js/prompt.js?v=31"></script>
-  <script src="js/profile.js?v=31"></script>
-  <script src="js/app.js?v=31"></script>
+  <script src="js/prompt.js?v=32"></script>
+  <script src="js/profile.js?v=32"></script>
+  <script src="js/app.js?v=32"></script>
 </body>
 </html>

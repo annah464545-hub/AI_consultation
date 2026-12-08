@@ -3,7 +3,7 @@
 
   var A = window.AIC;
   var P = window.AICP;
-  var APP_VERSION = 'v31';
+  var APP_VERSION = 'v32';
   var URL_LIMIT = 7500;      // ?q= 方式で安全に送れる、エンコード後の長さの目安（超えるとサーバー側でエラーになることがある）
   var HASH_LIMIT = 100000;   // #?q= 方式（サーバーに送られない部分に入れる）の上限
   var HIST_MAX = 10;
@@ -358,7 +358,7 @@
   }
 
   /* ---------- AIに渡す ---------- */
-  // chatgpt・claude: URLでの自動入力に対応（claudeは長い文章だと使えない） / gemini: 非対応 / other: 自分でAIを開いて貼り付ける（タブは開かない）
+  // chatgpt・claude: URLでの自動入力に対応（claudeは長い文章だと使えない） / gemini・muse: 非対応（museは2026-12-08に実機確認済み） / other: 自分でAIを開いて貼り付ける（タブは開かない）
   var SERVICES = {
     chatgpt: { id: 'chatgpt', name: 'ChatGPT', base: 'https://chatgpt.com/', param: '?q=', hashParam: '#?q=', autoFill: true,
                pkg: 'com.openai.chatgpt', hostPath: 'chatgpt.com/',
@@ -369,6 +369,9 @@
     gemini:  { id: 'gemini', name: 'Gemini', base: 'https://gemini.google.com/app', param: null, hashParam: null, autoFill: false,
                pkg: 'com.google.android.apps.bard', hostPath: 'gemini.google.com/app',
                sub: '貼り付けが必要です' },
+    muse:    { id: 'muse', name: 'Muse', base: 'https://muse.ai/', param: null, hashParam: null, autoFill: false,
+               pkg: 'com.facebook.aura', hostPath: 'muse.ai/',
+               sub: '貼り付けが必要です（アカウント登録が必要）' },
     other:   { id: 'other', name: 'その他のAI', base: '', param: null, hashParam: null, autoFill: false, manual: true,
                sub: '普段使っているAIで使う（コピーして、自分で開いて貼り付け）' }
   };
@@ -438,7 +441,7 @@
   function renderAiChoices() {
     var wrap = $('aiChoices');
     wrap.textContent = '';
-    ['chatgpt', 'claude', 'gemini', 'other'].forEach(function (id) {
+    ['chatgpt', 'claude', 'gemini', 'muse', 'other'].forEach(function (id) {
       var svc = SERVICES[id];
       var b = el('button', 'ai-btn svc-' + id);
       b.type = 'button';
@@ -717,7 +720,7 @@
     function renderChoices() {
       var wrap = $(cfg.choices);
       wrap.textContent = '';
-      ['chatgpt', 'claude', 'gemini', 'other'].forEach(function (id) {
+      ['chatgpt', 'claude', 'gemini', 'muse', 'other'].forEach(function (id) {
         var svc = SERVICES[id];
         var b = el('button', 'ai-btn svc-' + id);
         b.type = 'button';
@@ -813,6 +816,8 @@
         'AIが「記憶しました」などの返事をします。保存できない場合は、その旨が返ってきます。',
         ai === 'gemini'
           ? 'うまく記憶されない場合は、設定の「保存済みの情報（Saved info）」に、下の「設定欄に貼る用の短縮版」を貼り付けてください。'
+          : ai === 'muse'
+          ? 'Museは会話から自動で覚えていくので、この依頼文を送るだけで大丈夫です。覚えた内容は、会話の中で「何を覚えているか教えて」と聞いたり、直してほしい点を伝えたりできます。'
           : '記憶した内容は、AIの設定の「メモリ」「パーソナライズ」などで、確認・修正・削除できます（メニュー名はサービスやプランで変わります）。',
         '記憶させたあとは、STEP 1の「毎回の相談文にも自動で添える」は、オフでも大丈夫です。'
       ];
@@ -1045,7 +1050,7 @@
     lsRemove(LS_DRAFT);
     renderProfile();
     renderHistory();
-    toast('入力内容・履歴・プロフィールをすべて消しました。ChatGPT・Claude・Gemini側の会話も、必要に応じてそちらで削除・ログアウトしてください。');
+    toast('入力内容・履歴・プロフィールをすべて消しました。ChatGPT・Claude・Gemini・Muse側の会話も、必要に応じてそちらで削除・ログアウトしてください。');
   }
 
   /* ---------- 初期化 ---------- */
