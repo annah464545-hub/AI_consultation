@@ -3,7 +3,7 @@
 
   var A = window.AIC;
   var P = window.AICP;
-  var APP_VERSION = 'v35';
+  var APP_VERSION = 'v37';
   var URL_LIMIT = 7500;      // ?q= 方式で安全に送れる、エンコード後の長さの目安（超えるとサーバー側でエラーになることがある）
   var HASH_LIMIT = 100000;   // #?q= 方式（サーバーに送られない部分に入れる）の上限
   var HIST_MAX = 10;
@@ -210,7 +210,7 @@
     var ctx = {};
     A.CTX_FIELDS.forEach(function (f) { ctx[f.id] = $('ctx_' + f.id).value; });
     return {
-      experts: getExperts(), auto: isAuto(), mode: mode, opts: opts, short: shortMode,
+      experts: getExperts(), auto: isAuto(), mode: mode, opts: opts, short: shortMode, ai: aiChoice,
       stance: $('stance').value, length: $('length').value,
       content: $('content').value, ctx: ctx,
       profile: profileAttach()
@@ -491,7 +491,7 @@
       b.dataset.id = id;
       b.appendChild(el('span', 'ai-title', svc.name));
       b.appendChild(el('span', 'ai-sub', svc.sub));
-      b.addEventListener('click', function () { aiChoice = id; renderLaunch(); });
+      b.addEventListener('click', function () { aiChoice = id; update(); });
       wrap.appendChild(b);
     });
   }
@@ -536,6 +536,9 @@
     ol.appendChild(el('li', null, '内容を確認して、送信します。'));
     ol.appendChild(el('li', null, 'AIの返事が来たあとの会話は、そのAIの画面の中で続けてください（このサイトに返事は表示されません）。新しく別の相談をしたいときは、このサイトにもう一度来て、相談内容を入力してください。'));
     g.appendChild(ol);
+    if (svc.id === 'gemini') {
+      g.appendChild(el('p', 'reason', '※相談文には、Gemini向けの検索指示（Google検索を実際に使うこと）が自動で加わります。それでも検索されない場合は、送信後に「🔎 検索してから答えて」（下の質問例）を送ってください。GeminiのDeep Researchが使える場合は、そちらも有効です。'));
+    }
     if (plan.app) {
       g.appendChild(el('p', 'reason', APP_REASON));
     } else if (!plan.auto && !svc.manual) {
