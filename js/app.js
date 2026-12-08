@@ -3,7 +3,7 @@
 
   var A = window.AIC;
   var P = window.AICP;
-  var APP_VERSION = 'v33';
+  var APP_VERSION = 'v34';
   var URL_LIMIT = 7500;      // ?q= 方式で安全に送れる、エンコード後の長さの目安（超えるとサーバー側でエラーになることがある）
   var HASH_LIMIT = 100000;   // #?q= 方式（サーバーに送られない部分に入れる）の上限
   var HIST_MAX = 10;
@@ -26,6 +26,8 @@
   var selected = ['auto'];
   var mode = 'quick';
   var opts = Object.assign({}, A.MODES.quick.defaults);
+  var shortMode = false;   // 短縮版プロンプトを使うか
+  var followKind = 'deepen';   // 返事を持ち帰る続きの種類
   var toastTimer = null;
   var privacy = null;        // 'save' / 'nosave' / null(未選択)
   var memHistory = [];       // 保存しない間の履歴（ページを閉じると消える）
@@ -129,6 +131,32 @@
     });
   }
 
+
+  /* ---------- AIの返事を持ち帰る ---------- */
+  function renderAnswerKinds() {
+    var wrap = $('answerKinds');
+    wrap.textContent = '';
+    A.FOLLOW_KINDS.forEach(function (k) {
+      var b = el('button', 'chip' + (followKind === k.id ? ' active' : ''), k.icon + ' ' + k.name);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', followKind === k.id ? 'true' : 'false');
+      b.addEventListener('click', function () { followKind = k.id; renderAnswerKinds(); updateFollowOut(); });
+      wrap.appendChild(b);
+    });
+  }
+
+  function updateFollowOut() {
+    var ans = $('answerPaste').value;
+    var has = !!ans.trim();
+    $('followOutWrap').hidden = !has;
+    if (!has) { $('followOut').value = ''; return; }
+    $('followOut').value = A.buildFollowFromAnswer({
+      answer: ans, kind: followKind,
+      content: $('content').value,
+      profile: profileAttach()
+    });
+  }
+
   function refreshOpts() {
     A.OPTS.forEach(function (op) { $('opt_' + op.id).checked = !!opts[op.id]; });
   }
@@ -182,7 +210,7 @@
     var ctx = {};
     A.CTX_FIELDS.forEach(function (f) { ctx[f.id] = $('ctx_' + f.id).value; });
     return {
-      experts: getExperts(), auto: isAuto(), mode: mode, opts: opts,
+      experts: getExperts(), auto: isAuto(), mode: mode, opts: opts, short: shortMode,
       stance: $('stance').value, length: $('length').value,
       content: $('content').value, ctx: ctx,
       profile: profileAttach()
@@ -238,6 +266,7 @@
     Array.prototype.forEach.call($('modeList').children, function (b) { b.disabled = on; });
     $('modeLockNote').hidden = !on;
     $('stance').disabled = on;
+    $('shortToggle').disabled = on;
     Array.prototype.forEach.call(document.querySelectorAll('#optList input'), function (cb) { cb.disabled = on; });
     $('optsBox').classList.toggle('locked', on);
     $('optsLockNote').hidden = !on;
@@ -264,11 +293,17 @@
     });
   }
 
+  function updateCharCount() {
+    var v = $('preview').value;
+    var enc = encodeURIComponent(v).length;
+    $('charCount').textContent = '（' + v.length + '文字・' + (enc <= URL_LIMIT ? '自動入力できる長さです' : '長いため貼り付けになります') + '）';
+  }
+
   function update() {
     refreshState();
     var s = currentState();
     $('preview').value = A.build(s);
-    $('charCount').textContent = '（' + $('preview').value.length + '文字）';
+    updateCharCount();
     renderExplain(s);
     renderLaunch();
     saveDraft();
@@ -285,7 +320,7 @@
   /* ---------- 下書き・履歴 ---------- */
   function snapshot() {
     var s = currentState();
-    return { selected: selected.slice(), custom: $('customName').value, mode: mode, opts: Object.assign({}, opts),
+    return { selected: selected.slice(), custom: $('customName').value, mode: mode, opts: Object.assign({}, opts), short: shortMode,
       stance: s.stance, length: s.length, content: s.content, ctx: s.ctx };
   }
   function saveDraft() { if (canSave()) { lsSet(LS_DRAFT, snapshot()); } }
@@ -304,6 +339,8 @@
     if (s.opts && typeof s.opts === 'object') {
       A.OPTS.forEach(function (op) { opts[op.id] = (op.id in s.opts) ? !!s.opts[op.id] : !!A.MODES[mode].defaults[op.id]; });
     } else { opts = Object.assign({}, A.MODES[mode].defaults); }
+    shortMode = !!s.short;
+    $('shortToggle').checked = shortMode;
     setSelectValue($('stance'), s.stance);
     setSelectValue($('length'), s.length);
     if (typeof s.content === 'string') { $('content').value = s.content; }
@@ -1045,7 +1082,7 @@
   /* ---------- プライバシー設定 ---------- */
   function renderPrivacy() {
     var unset = privacy !== 'save' && privacy !== 'nosave';
-    $('privacyBox').className = 'privacy' + (unset ? ' unset' : '');
+    $('privacyBox').className = 'privacy' + (unset ? ' unset' : ' compact');
     $('privChoice').hidden = !unset;
     $('privSwitch').hidden = unset;
     $('noSave').checked = privacy === 'nosave';
@@ -1093,6 +1130,7 @@
     lsRemove(LS_DRAFT); lsRemove(LS_HIST); lsRemove(LS_PROF); memHistory = [];
     profile = null; profSkip = false; profPath = null; resetProfileForm();
     $('kokoroText').value = ''; kokoroLauncher.render();
+    $('answerPaste').value = ''; updateFollowOut();
     $('content').value = ''; $('customName').value = '';
     A.CTX_FIELDS.forEach(function (f) { $('ctx_' + f.id).value = ''; });
     selected = ['auto']; mode = 'quick'; opts = Object.assign({}, A.MODES.quick.defaults);
@@ -1106,7 +1144,7 @@
 
   /* ---------- 初期化 ---------- */
   function init() {
-    renderExamples(); renderCtx(); renderExperts(); renderModes(); renderOpts(); renderFollowups(); renderAiChoices(); renderProfileForm(); memLauncher.renderChoices(); deepLauncher.renderChoices(); kokoroLauncher.renderChoices();
+    renderExamples(); renderCtx(); renderExperts(); renderModes(); renderOpts(); renderFollowups(); renderAnswerKinds(); renderAiChoices(); renderProfileForm(); memLauncher.renderChoices(); deepLauncher.renderChoices(); kokoroLauncher.renderChoices();
     refreshOpts();
     var p = lsGet(LS_PRIV);
     privacy = (p === 'save' || p === 'nosave') ? p : null;
@@ -1164,7 +1202,16 @@
 
     ['stance', 'length'].forEach(function (id) { $(id).addEventListener('change', update); });
     ['content', 'customName'].forEach(function (id) { $(id).addEventListener('input', update); });
-    $('preview').addEventListener('input', function () { $('charCount').textContent = '（' + $('preview').value.length + '文字）'; renderLaunch(); });
+    $('preview').addEventListener('input', function () { updateCharCount(); renderLaunch(); });
+    $('shortToggle').addEventListener('change', function () { shortMode = $('shortToggle').checked; update(); });
+    $('answerPaste').addEventListener('input', updateFollowOut);
+    $('btnFollowCopy').addEventListener('click', function () {
+      var t = $('followOut').value;
+      if (!t) { return; }
+      copyText(t).then(function (ok) {
+        toast(ok ? '続きの質問文をコピーしました。相談中のAIの画面（会話の続き）に貼り付けて送信してください。' : 'コピーに失敗しました。欄から手動でコピーしてください。', !ok);
+      });
+    });
     $('content').addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); copyOnly(); }
     });

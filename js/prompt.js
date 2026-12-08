@@ -40,11 +40,11 @@
 
   var MODES = {
     ask:   { id: 'ask',   icon: '❓', name: 'まず質問してもらう', sub: '情報が少ないとき向け。AIが先に1つずつ質問し、答えを聞いてから助言します',
-             defaults: { search: true, knowledge: true, counter: false, confidence: false, steps: true } },
+             defaults: { search: true, knowledge: true, counter: false, confidence: false, steps: true, discuss: false } },
     quick: { id: 'quick', icon: '⚡', name: 'すぐ答えてもらう', sub: '専門家チームが議論して、結論と各専門家の提案だけを答えます',
-             defaults: { search: true, knowledge: true, counter: false, confidence: true, steps: true } },
+             defaults: { search: true, knowledge: true, counter: false, confidence: true, steps: true, discuss: false } },
     deep:  { id: 'deep',  icon: '🔬', name: 'じっくり深掘り', sub: '調査・反対意見・選択肢の比較まで。大事な決断向け',
-             defaults: { search: true, knowledge: true, counter: true, confidence: true, steps: true } }
+             defaults: { search: true, knowledge: true, counter: true, confidence: true, steps: true, discuss: false } }
   };
 
   var OPTS = [
@@ -57,7 +57,9 @@
     { id: 'confidence', icon: '🎯', name: '確かさの度合いを、言い回しで伝えてもらう',
       why: '「一般的には」「まだ研究段階ですが」などの言い回しで、確かさの度合いを自然に伝えてもらいます。どこまで信じてよいかが、分かりやすくなります。' },
     { id: 'steps', icon: '✅', name: '今日できる小さな一歩に落とし込んでもらう',
-      why: '読んで終わりにせず、すぐ行動できる形にしてもらいます。' }
+      why: '読んで終わりにせず、すぐ行動できる形にしてもらいます。' },
+    { id: 'discuss', icon: '🗣', name: '専門家会議の議論の過程も見せてもらう',
+      why: '通常は結論だけを出しますが、オンにすると、各専門家の意見と反論の要点も表示されます。「本当に議論したのか」を確かめたいときや、意見の分かれ方を見たいときに便利です（専門家が複数・おまかせ編成のときだけ有効）。' }
   ];
 
   var CTX_FIELDS = [
@@ -238,8 +240,96 @@
     return ctxLines(ctx).length;
   }
 
+
+  // 短縮版：無料プランや自動入力の長さ制限に合わせ、要点だけに圧縮した相談文
+  function buildShort(s) {
+    var experts = s.experts || [];
+    var auto = !!s.auto;
+    var mode = MODES[s.mode] ? s.mode : 'quick';
+    var o = s.opts || {};
+    if (!auto && !experts.length) { return ''; }
+    var panel = isPanel(s);
+    var content = (s.content || '').trim() || '（ここに相談内容が入ります）';
+    var out = [];
+    if (!panel) {
+      out.push(experts[0].solo);
+    } else if (auto) {
+      out.push('あなたは、相談内容に最も役立つ専門家を2〜4人選び（最初に編成を宣言）、専門家会議として協力して答えてください。進行役が最後に結論をまとめます。');
+    } else {
+      out.push('あなたは、次の専門家として協力して答えてください：' + experts.map(function (e) { return e.name; }).join('、') + '。進行役が最後に結論をまとめます。');
+    }
+    if (mode === 'ask') {
+      out.push('\n【進め方】まず相談内容を2文で要約して理解を確認し、必要な情報を1回に1つ（多くても2つ）ずつ質問してください。質問は全部で5回くらいまで。情報がそろったら、下の形式で助言してください。');
+    } else if (panel) {
+      out.push('\n【進め方】' + (o.search ? 'まず最新情報を検索で確認し、' : '') + '各専門家が意見を出し合い、反論・補足を経て、進行役が結論をまとめます。' + (o.discuss ? '議論の要点も示してください。' : '議論の過程は出力しないでください。'));
+    }
+    out.push('\n【回答の形式】');
+    if (panel) {
+      if (o.discuss) { out.push('1. 議論の要点：専門家ごとに2〜3文。'); }
+      out.push('- 結論：やさしい言葉で。' + (mode === 'deep' ? '選択肢を2〜3案に分け、メリット・デメリットと向く状況も示す。' : ''));
+      out.push('- 各専門家の提案と理由：専門家ごとに2〜3文。意見が分かれた点は違いも伝える。');
+    } else {
+      out.push('- まず気持ちや状況を一言受け止め、見立て → おすすめ → 注意点の順に答える。');
+    }
+    if (o.steps) { out.push('- 今日からできる小さな一歩：1〜3個、チェックリスト（- [ ] ）で。'); }
+    if (o.search) { out.push('- 参考にした情報源：サイト名とリンクだけを最後に示す。実際に確認できたものだけ。検索できない場合は一言添える。' + (mode === 'deep' ? '制度・数字・医療・法律・お金は本文中でも出典を明示する。' : '')); }
+    out.push('- 最後は「確認したいこと」（多くても2つ）で締めくくり、そのあとに挨拶を足さない。');
+    out.push('\n【ルール】');
+    out.push('- 回答の長さ：' + s.length);
+    if (o.counter) { out.push('- 結論が外れるケース・見落とし・反対意見も必ず含める。'); }
+    if (o.confidence) { out.push('- 確かさの度合いは「一般的には」「確実とは言えませんが」などの言い回しで自然に伝える。'); }
+    if (o.knowledge) { out.push('- あなたの知識・ノウハウ（定石・研究・事例・失敗パターン）も検討材料にする。'); }
+    if (s.profile) { out.push('- 【相談者について】に合わせて言い方・順序・量を調整する。診断や決めつけにしない。避けてほしい言い方・話題は使わない。ただし耳の痛い事実も配慮して伝える。'); }
+    out.push('- 医療・法律・投資などは一般的な情報提供にとどめ、必要に応じて専門機関への相談を勧める。');
+    out.push('- ' + CRISIS_RULE);
+    out.push('\n【希望する対応スタンス】\n' + s.stance);
+    out.push('\n【相談内容】\n' + content);
+    ctxLines(s.ctx).forEach(function (l) { out.push('\n' + l); });
+    if (s.profile) { out.push('\n【相談者について（自己申告）】\n' + s.profile); }
+    out.push('\n' + (mode === 'ask' ? 'まずは要約と、最初の質問（1つだけ）を行ってください。' : '以上を踏まえて答えてください。'));
+    return out.join('\n');
+  }
+
+  // AIの返事を持ち帰る：前回の回答を踏まえた、続きの質問文を作る
+  var FOLLOW_KINDS = [
+    { id: 'deepen', icon: '🔍', name: 'もっと具体的に', ask: '前回の回答を踏まえて、もっと具体的にしてください。「今日」「今週」「今月」にやることに分け、私の状況に当てはめた形で示してください。' },
+    { id: 'check', icon: '⚖️', name: '反対意見・見落としチェック', ask: '前回の回答に対して、あえて反対の立場から、デメリット・失敗しやすいパターン・見落とし・前提の誤りを点検してください。前回の結論を変えるべき点があれば、理由と一緒に示してください。' },
+    { id: 'plan', icon: '🗓', name: '実行プランにする', ask: '前回の回答を、無理なく実行できるプランにしてください。週ごとの小さなステップ、つまずいたときの代替案、やめる基準も含めてください。' },
+    { id: 'rewrite', icon: '✉️', name: '伝え方・文面にする', ask: '前回の回答を踏まえて、相手に伝えるための文面を、丁寧版とカジュアル版の2パターンで書いてください。相手との関係を保ち、誤解されにくい言い方にしてください。' }
+  ];
+
+  function buildFollowFromAnswer(o) {
+    o = o || {};
+    var answer = String(o.answer || '').trim();
+    if (!answer) { return ''; }
+    var MAX = 4000;
+    var truncated = answer.length > MAX;
+    if (truncated) { answer = answer.slice(0, MAX); }
+    var kind = FOLLOW_KINDS.filter(function (k) { return k.id === o.kind; })[0] || FOLLOW_KINDS[0];
+    var out = [];
+    out.push('先ほど、別のAI（または前回の会話）で、次の回答をもらいました。この回答を踏まえて、続きをお願いします。');
+    out.push('\n【前回の回答】\n' + answer + (truncated ? '\n（※回答が長いため、途中までを貼っています。不足があれば、必要な部分を私に聞いてください）' : ''));
+    if (o.content && String(o.content).trim()) {
+      out.push('\n【もとの相談内容】\n' + String(o.content).trim());
+    }
+    out.push('\n【お願い】');
+    out.push('- まず、前回の回答の要点を2文で要約し、理解が合っているかを確認してください。');
+    out.push('- ' + kind.ask);
+    out.push('- 前回の回答の繰り返しは避け、新しく加わる内容を中心にしてください。前回の回答に誤りや古い情報があれば、指摘してください。');
+    out.push('- 私に質問するときは、1回に1つ（多くても2つ）までにしてください。');
+    out.push('- 最後は「確認したいこと」（多くても2つ）で締めくくり、そのあとに挨拶を足さないでください。');
+    out.push('- ' + CRISIS_RULE);
+    if (o.profile && String(o.profile).trim()) {
+      out.push('\n【私について（自己申告）】\n' + String(o.profile).trim());
+      out.push('これを参考に、言い方や提案の仕方を私に合わせてください。診断や決めつけとしては扱わないでください。');
+    }
+    out.push('\nそれでは、まず要約と確認からお願いします。');
+    return out.join('\n');
+  }
+
   function build(s) {
     if (isFriend(s)) { return buildFriend(s); }
+    if (s.short) { return buildShort(s); }
     var experts = s.experts || [];
     var auto = !!s.auto;
     var mode = MODES[s.mode] ? s.mode : 'quick';
@@ -255,7 +345,7 @@
     if (!panel) {
       out.push(experts[0].solo);
     } else {
-      out.push('あなたはこれから、一人で複数の専門家になりきり、協力して相談者の悩みを解決する「専門家会議」を、あなたの頭の中で行ってください。途中の議論は見せず、その結果だけを、相談者に伝えてください。');
+      out.push('あなたはこれから、一人で複数の専門家になりきり、協力して相談者の悩みを解決する「専門家会議」を行ってください。' + (o.discuss ? '議論の過程（各専門家の意見と反論の要点）も、相談者に見せてください。' : '途中の議論は見せず、その結果だけを、相談者に伝えてください。'));
       out.push('\n【参加者】');
       out.push('- ファシリテーター：進行役。議論を整理し、最後に全員の意見を統合して結論をまとめる。');
       if (research) { out.push('- リサーチャー：調査担当。最新の情報と、AIの知識・ノウハウを集め、事実と推測を区別して共有する。'); }
@@ -278,7 +368,7 @@
       out.push('5. 助言に進むときは、下の【回答の形式】で答える。');
     }
 
-    out.push(mode === 'ask' ? '\n【回答の形式（私の回答を受け取ったあと）】' : (panel ? '\n【会議の進め方（途中の議論は、あなたの内部で行い、出力しない）】' : '\n【回答の形式】'));
+    out.push(mode === 'ask' ? '\n【回答の形式（私の回答を受け取ったあと）】' : (panel ? (o.discuss ? '\n【会議の進め方】' : '\n【会議の進め方（途中の議論は、あなたの内部で行い、出力しない）】') : '\n【回答の形式】'));
     if (panel) {
       var deep = mode === 'deep';
       if (research) {
@@ -294,8 +384,11 @@
 
       // 出力する内容（途中の議論は見せない）
       out.push('\n【出力する内容】');
-      out.push('途中の議論（調査メモ、各専門家の最初の意見、反論のやりとり）は、出力しない。次の最終まとめだけを出力する。');
+      out.push(o.discuss
+        ? '次の順で出力する。議論の過程は要点だけを短く示し、長くしすぎない。'
+        : '途中の議論（調査メモ、各専門家の最初の意見、反論のやりとり）は、出力しない。次の最終まとめだけを出力する。');
       var items = [];
+      if (o.discuss) { items.push('議論の過程：各専門家の最初の意見と、反論・補足の要点を、専門家ごとに2〜3文で。意見が分かれた点は、違いをはっきり示す。'); }
       items.push('結論：ファシリテーターから、相談者への答えを、やさしい言葉で。' +
         (deep ? '選択肢を2〜3案に分けて、それぞれのメリット・デメリットと、どんな人・状況に向くかも示す。' : ''));
       items.push('各専門家からの提案と理由：専門家ごとに、見出しを名前にして、2〜3文で。意見が分かれた点は、違いも伝える。');
@@ -319,7 +412,9 @@
         out.push('- あなた自身が学習している知識・ノウハウ（専門分野の定石、研究、事例、よくある失敗パターンなど）も、検討の材料に使う。');
       }
       if (o.search && o.knowledge) { out.push('- 最新情報とあなたの知識が食い違う場合は、最新情報を優先し、違いを明示する。'); }
-      out.push('- 調べた内容や知識は、出典の文章をそのまま引用したり、「〇〇によると」と本文に書いたりしない。「こういった事例があります」「研究も進んでいます」のように、やさしい言葉で少しぼかして、自然に伝える。細かい数字や専門用語は、必要なものだけにする。');
+      out.push(mode === 'deep'
+        ? '- 制度・数字・医療・法律・お金など、確かめたい情報については、本文中でも出典（公的機関名やサイト名）を明示し、数字は出典とセットで示す。それ以外の内容は、やさしい言葉で自然に伝える。出典の文章をそのまま長く引用しない。'
+        : '- 調べた内容や知識は、出典の文章をそのまま引用したり、「〇〇によると」と本文に書いたりしない。「こういった事例があります」「研究も進んでいます」のように、やさしい言葉で少しぼかして、自然に伝える。細かい数字や専門用語は、必要なものだけにする。');
       if (o.search) { out.push('- 参考にした情報源は、本文には入れず、回答の終わり近く（最後の質問の前）に「参考にした情報源」として、サイト名とリンクだけをまとめて示す。実際に確認できたリンクだけを示し、分からないリンクは作らない。検索できなかった場合は、その旨を、その箇所に一言だけ書く。'); }
       out.push('- 一般論で終わらせず、私の状況（相談内容や、あれば【相談者について】）に当てはめて検討する。');
     }
@@ -329,7 +424,7 @@
     if (mode === 'ask') { out.push('- 最初の返信は、手順1（要約）と、最初の質問を1つだけにする。'); }
     if (panel) {
       out.push('- 各専門家の提案には、冒頭に名前を明記する（例：「' + sample + '」）。');
-      out.push('- 途中の議論は出力せず、最終まとめだけを、' + (mode === 'ask' ? '私の回答を受け取ったあとの返信で、' : '') + '1回の出力で示す。');
+      out.push(o.discuss ? '- 議論の過程と最終まとめを、' + (mode === 'ask' ? '私の回答を受け取ったあとの返信で、' : '') + '1回の出力で示す。' : '- 途中の議論は出力せず、最終まとめだけを、' + (mode === 'ask' ? '私の回答を受け取ったあとの返信で、' : '') + '1回の出力で示す。');
     }
     out.push('- 回答の長さ：' + s.length);
     if (mode !== 'ask') { out.push('- 私に質問するときは、1回に1つ（多くても2つ）までにする。悩みで頭がいっぱいのことがあるので、少しずつ聞く。'); }
@@ -386,6 +481,7 @@
     if (mode === 'deep') { items.push({ icon: '🔬', title: '調査 → 議論 → 選択肢の比較まで段階を踏ませる', why: '一気に結論を出させず、手順を踏ませると、大事な決断でも抜け漏れが減ります。' }); }
     OPTS.forEach(function (op) { if (o[op.id]) { items.push({ icon: op.icon, title: op.name, why: op.why }); } });
     items.push({ icon: '📐', title: '回答の形式と長さを指定する', why: '出力の形を決めておくと、読みやすく、次の行動に移しやすくなります。' });
+    if (s.short) { items.push({ icon: '✂️', title: '短縮版プロンプト', why: '指示を要点だけに圧縮しています。無料プランのAIや、URLからの自動入力の長さ制限に合わせたいときに使います。大事な決断では通常版のほうが厚みのある答えになりやすいです。' }); }
     return items;
   }
 
@@ -393,6 +489,7 @@
     MAX_EXPERTS: MAX_EXPERTS, EXPERTS: EXPERTS, MODES: MODES, OPTS: OPTS,
     CTX_FIELDS: CTX_FIELDS, EXAMPLES: EXAMPLES, FOLLOWUPS: FOLLOWUPS,
     FRIEND_FOLLOWUPS: FRIEND_FOLLOWUPS, FRIEND_EXAMPLES: FRIEND_EXAMPLES, isFriend: isFriend,
-    build: build, buildCounsel: buildCounsel, buildCounselNext: buildCounselNext, explain: explain, isPanel: isPanel, ctxCount: ctxCount
+    build: build, buildCounsel: buildCounsel, buildCounselNext: buildCounselNext, explain: explain, isPanel: isPanel, ctxCount: ctxCount,
+    FOLLOW_KINDS: FOLLOW_KINDS, buildFollowFromAnswer: buildFollowFromAnswer
   };
 })(typeof window !== 'undefined' ? window : globalThis);
