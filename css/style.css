@@ -151,7 +151,7 @@ button.go.svc-other { background: var(--muted); }
 
 /* ---- バージョン表示（古いCSSが残っていないか確認用） ---- */
 .ver { font-size: 0.7rem; }
-.ver-css::after { content: 'v34'; }
+.ver-css::after { content: 'v35'; }
 
 /* ---- プロフィール ---- */
 .profile { border: 2px solid var(--accent); background: var(--accent-bg); }
@@ -250,7 +250,7 @@ button.kokoro { background: #3f9d79; width: 100%; margin-top: 8px; }
 .prof-transfer .act { margin: 4px 6px 4px 0; }
 .prof-transfer .act:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* v34: 最初の画面を軽く・返事を持ち帰る */
+/* v35: 危機検知の拡充・未入力表示・文言整理 */
 .privacy.compact { padding: 10px 14px; }
 .privacy.compact .priv-warn { display: none; }
 .jump { text-align: center; margin: 12px 0 4px; }

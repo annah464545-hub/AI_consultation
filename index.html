@@ -10,14 +10,14 @@
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary">
   <title>AI専門家相談室</title>
-  <link rel="stylesheet" href="css/style.css?v=34">
+  <link rel="stylesheet" href="css/style.css?v=35">
 </head>
 <body>
   <main class="container">
     <h1>AI専門家相談室</h1>
     <p class="catch">いつものAIを、頼れるアドバイザーに！</p>
     <p class="desc">あなたの悩みに合わせた相談文（プロンプト）を作ります。<br>回答は、いつものAIが行います。</p>
-    <p class="free">利用料無料・登録不要。</p>
+    <p class="free">利用料無料。このサイトの登録は不要です（Museを使う場合は、Museのアカウントが必要です）。</p>
     <p class="soft-link" id="softLinkWrap"><button type="button" class="link soft" id="linkKokoro">🌿 つらくて仕方がないときは、こちらへ</button></p>
 
     <!-- プライバシー設定（最上部・目立たせる） -->
@@ -44,7 +44,7 @@
         <button type="button" class="act wipe" id="btnWipe">🗑 いま入力内容と履歴をすべて消す</button>
       </div>
 
-      <p class="priv-warn">⚠️ <b>ネットカフェ・職場や家族と共用のパソコンなどでは、「保存しない」をオンにするか、使い終わったら必ず「すべて消す」を押してください。</b>消さないと、次に使う人に相談内容が見えてしまいます。また、ChatGPT・Claude・Gemini・Museの側にも会話が残るため、そちらもログアウトや会話の削除をお忘れなく。</p>
+      <p class="priv-warn">⚠️ <b>ネットカフェ・職場や家族と共用のパソコンなどでは、「保存しない」を選ぶか、使い終わったら必ず「すべて消す」を押してください。</b>消さないと、次に使う人に相談内容が見えてしまいます。また、ChatGPT・Claude・Gemini・Museの側にも会話が残るため、そちらもログアウトや会話の削除をお忘れなく。</p>
     </section>
 
     <!-- 寄り添い（気持ちを聞いてもらう） -->
@@ -280,9 +280,11 @@
     <section class="follow" id="followBox">
       <div class="label" id="followTitle">5. AIの返事が来たあと：続きを聞くための質問例</div>
       <p class="note">会話の続きは、<b>相談したAIの画面の中</b>で行います（このサイトに返事は表示されません）。下をタップするとコピーされるので、AIの入力欄に貼り付けて送信してください。<br>新しく別の相談をしたいときは、このサイトにもう一度来て、相談内容を入力してください。</p>
+      <h3 class="sub">そのままコピーして使える質問例</h3>
+      <p class="note">AIの返事を貼らなくても使えます。タップするとコピーされるので、相談中のAIの画面に貼り付けて送信してください。</p>
       <div class="chips" id="followChips"></div>
 
-      <h3 class="sub">AIの返事を貼って、続きの質問文を作る</h3>
+      <h3 class="sub">AIの返事を貼って作る、続きの質問文</h3>
       <p class="note">AIの返事を下に貼ると、その内容を踏まえた「続きの質問文」を作ります。作られた文をコピーして、相談中のAIの画面に貼り付けて送信してください。<b>貼った返事は、この端末にも保存されません</b>（画面を閉じると消えます）。</p>
       <label for="answerPaste">AIの返事</label>
       <textarea id="answerPaste" placeholder="ここに、AIの返事を貼り付けてください"></textarea>
@@ -305,7 +307,7 @@
     </div><!-- /mainFlow -->
 
     <div class="footer">
-      <p class="ver">バージョン確認：ページ v34 ／ プログラム <span id="verJs">（未読込）</span> ／ デザイン <span class="ver-css"></span>　※3つとも v34 なら最新です。違う場合は、画面を強制再読み込み（Ctrl + Shift + R、スマホはタブを閉じて開き直す）してください。</p>
+      <p class="ver">バージョン確認：ページ v35 ／ プログラム <span id="verJs">（未読込）</span> ／ デザイン <span class="ver-css"></span>　※3つとも v35 なら最新です。違う場合は、画面を強制再読み込み（Ctrl + Shift + R、スマホはタブを閉じて開き直す）してください。</p>
       <p>© 2026 AI専門家相談室 All rights reserved. 本サイトの内容（文章・デザイン・プログラム等）の無断転載・再配布を禁じます。</p>
       <p>🔒 入力内容・履歴は、この端末のこのブラウザ内にのみ保存されます（保存しない設定も選べます）。当サイトは内容を収集・送信しません。ボタンを押したときだけ、選んだAIサービスへ渡されます。共用の端末では、使い終わったら必ず履歴を消してください。</p>
       <p>⚠️ AIの回答は間違いを含むことがあります。医療・法律・お金などの重要な判断は、出典を確認し、必要に応じて専門機関にご相談ください。</p>
@@ -313,8 +315,8 @@
     </div>
   </main>
 
-  <script src="js/prompt.js?v=34"></script>
-  <script src="js/profile.js?v=34"></script>
-  <script src="js/app.js?v=34"></script>
+  <script src="js/prompt.js?v=35"></script>
+  <script src="js/profile.js?v=35"></script>
+  <script src="js/app.js?v=35"></script>
 </body>
 </html>

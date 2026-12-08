@@ -3,7 +3,7 @@
 
   var A = window.AIC;
   var P = window.AICP;
-  var APP_VERSION = 'v34';
+  var APP_VERSION = 'v35';
   var URL_LIMIT = 7500;      // ?q= 方式で安全に送れる、エンコード後の長さの目安（超えるとサーバー側でエラーになることがある）
   var HASH_LIMIT = 100000;   // #?q= 方式（サーバーに送られない部分に入れる）の上限
   var HIST_MAX = 10;
@@ -254,7 +254,7 @@
     // つらさの案内は、相談内容だけでなく「もっと詳しく」の欄に書かれた場合も出す
     var safetyText = $('content').value;
     A.CTX_FIELDS.forEach(function (f) { safetyText += '\n' + $('ctx_' + f.id).value; });
-    $('safety').hidden = !/死にたい|死にたく|死のう|死んでしまいたい|死ぬしか|自殺|消えたい|いなくなりたい|自傷|リスカ|オーバードーズ|生きて(い)?たくない|生きていけない|生きる意味がない|終わりにしたい/.test(safetyText);
+    $('safety').hidden = !/死にたい|死にたく|死のう|死んでしまいたい|死ぬしか|しにたい|自殺|消えたい|消えてしまい|消え去り|きえたい|いなくなりたい|自傷|自分を傷つけ|自分を殺|殺してほしい|リスカ|オーバードーズ|生きて(い)?たくない|生きていけない|生きる意味がない|終わりにしたい|楽になりたい/.test(safetyText);
   }
 
   // 話し相手（親友）モードのときの画面切り替え：進め方・スタンス・聞き方の工夫は選べなくする
@@ -296,7 +296,10 @@
   function updateCharCount() {
     var v = $('preview').value;
     var enc = encodeURIComponent(v).length;
-    $('charCount').textContent = '（' + v.length + '文字・' + (enc <= URL_LIMIT ? '自動入力できる長さです' : '長いため貼り付けになります') + '）';
+    var empty = !$('content').value.trim() && !isFriendMode();
+    $('charCount').textContent = empty
+      ? '（相談内容は未入力です。入力すると、ここに反映されます）'
+      : '（' + v.length + '文字・' + (enc <= URL_LIMIT ? '自動入力できる長さです' : '長いため貼り付けになります') + '）';
   }
 
   function update() {
